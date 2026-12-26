@@ -1,0 +1,19 @@
+services:
+  trustdesk:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      TRUSTDESK_DB: /app/trustdesk.db
+      TRUSTDESK_LLM_PROVIDER: ${TRUSTDESK_LLM_PROVIDER:-deterministic}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      TRUSTDESK_AGENT_TOKEN: ${TRUSTDESK_AGENT_TOKEN:-trustdesk-agent-token}
+      TRUSTDESK_MANAGER_TOKEN: ${TRUSTDESK_MANAGER_TOKEN:-trustdesk-manager-token}
+      TRUSTDESK_ADMIN_TOKEN: ${TRUSTDESK_ADMIN_TOKEN:-trustdesk-admin-token}
+    volumes:
+      - trustdesk_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  trustdesk_data:
