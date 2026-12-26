@@ -102,7 +102,7 @@ flowchart LR
 ## Project Structure
 
 ```text
-trustdesk-capstone/
+TrustDesk/
 ├── app.py                         # FastAPI entrypoint, auth/RBAC, REST endpoints, static UI serving
 ├── trustdesk/
 │   ├── config.py                  # Env config, demo tokens, provider selection
