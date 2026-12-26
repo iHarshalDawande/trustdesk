@@ -78,14 +78,14 @@ python -m unittest discover -s tests -v
 
 ```mermaid
 flowchart LR
-    UI["Support Console UI (/)<br/>+ Red-Team Lab + Eval Suite"] --> Auth["Bearer Auth & RBAC<br/>(agent / manager / admin)"]
+    UI["Support Console UI (/) + Red-Team Lab + Eval Suite"] --> Auth["Bearer Auth & RBAC (agent / manager / admin)"]
     Auth --> API["FastAPI REST API (app.py)"]
-    API --> Ret["Hybrid Retrieval<br/>(SQLite FTS5 BM25 + TF-IDF Cosine)"]
-    API --> Guard["Guardrails<br/>(Injection, Exfil, Safety, Doc Quarantine)"]
+    API --> Ret["Hybrid Retrieval (SQLite FTS5 BM25 + TF-IDF Cosine)"]
+    API --> Guard["Guardrails (Injection, Exfil, Safety, Doc Quarantine)"]
     Ret --> Guard
-    Guard --> Model["ModelAdapter<br/>(DeterministicPolicyAdapter / Gemini)"]
-    Model --> Tools["Tool Catalog & Approval Gate<br/>(Idempotency Key + Manager Approval)"]
-    Model --> DB["SQLite WAL Persistence<br/>(Tickets, Drafts, Actions, Traces, Evals)"]
+    Guard --> Model["ModelAdapter (DeterministicPolicyAdapter / Gemini)"]
+    Model --> Tools["Tool Catalog & Approval Gate (Idempotency Key + Manager Approval)"]
+    Model --> DB["SQLite WAL Persistence (Tickets, Drafts, Actions, Traces, Evals)"]
     Tools --> DB
 ```
 
