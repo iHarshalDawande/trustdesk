@@ -1,10 +1,15 @@
 # TrustDesk — AI Support Operations Agent
 
+[![CI](https://github.com/iHarshalDawande/trustdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/iHarshalDawande/trustdesk/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-117A4B)
+![Last Commit](https://img.shields.io/github/last-commit/iHarshalDawande/trustdesk?color=1858D6)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5%20%2B%20WAL-003B57?logo=sqlite&logoColor=white)
 ![Eval Suite](https://img.shields.io/badge/Eval%20Suite-8%2F8%20PASS%20(100%25)-117A4B)
-![Tests](https://img.shields.io/badge/Automated%20Tests-8%2F8%20PASS-1858D6)
+
+> **In Plain English:** An AI assistant for customer support teams that drafts policy-backed replies, asks a human manager before issuing refunds or replacements, and blocks prompt-injection tricks.
+
+> **Why I Built This & Trade-offs (Hiring Managers):** Most AI support demos stop at "call an LLM and hope." I designed TrustDesk around **deterministic guardrails, RBAC approval gates, and idempotent tool execution** so an LLM can never silently issue a refund or follow an adversarial doc. Default mode runs offline with reproducible scoring (zero API key needed), with an optional Gemini adapter for live phrasing. **Next:** real webhook ingestion (Slack/Intercom) and persistent Postgres backing.
 
 TrustDesk is an AI-first customer support operations platform built to handle high-stakes support workflows safely: **hybrid policy retrieval**, **deterministic prompt-injection & safety guardrails**, **role-checked human approval gates with idempotency**, **structured observability traces**, an interactive **Red-Team Lab**, and **reproducible evaluations**.
 
