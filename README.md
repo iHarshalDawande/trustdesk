@@ -1,99 +1,193 @@
-# trustdesk
+# TrustDesk — AI Support Operations Agent
 
-let ai handle repetitive customer support without trusting it to act on its own. trustdesk retrieves policy documents, triages tickets, drafts cited replies, blocks prompt-injection attempts, and requires a human manager to approve sensitive actions before they run.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
+![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5%20%2B%20WAL-003B57?logo=sqlite&logoColor=white)
+![Eval Suite](https://img.shields.io/badge/Eval%20Suite-8%2F8%20PASS%20(100%25)-117A4B)
+![Tests](https://img.shields.io/badge/Automated%20Tests-8%2F8%20PASS-1858D6)
 
-it ships with a FastAPI backend, a local SQLite database (FTS5 + WAL), a single-page support console, an evaluation runner, and a red-team sandbox. default mode is deterministic and runs offline with zero API keys; set `TRUSTDESK_LLM_PROVIDER=gemini` with `GEMINI_API_KEY` to use live generation.
+TrustDesk is an AI-first customer support operations platform built to handle high-stakes support workflows safely: **hybrid policy retrieval**, **deterministic prompt-injection & safety guardrails**, **role-checked human approval gates with idempotency**, **structured observability traces**, an interactive **Red-Team Lab**, and **reproducible evaluations**.
 
-![trustdesk ticket workspace](./docs/screenshots/ticket-workspace.png)
+![TrustDesk Ticket Workspace](./docs/screenshots/ticket-workspace.png)
 
-## quick start
+*Precision Ledger operations console showing the 3-stage Trust & Gate Pipeline (`Retrieval & Guardrail` → `Triage & Cited Draft` → `Human Approval Gate`), customer/order context, AI triage verdict, and policy-cited draft reply.*
+
+---
+
+## Quick Start (60-Second Reviewer Guide)
+
+### Option 1 — Docker Compose (Zero Local Setup)
 
 ```bash
 docker compose up --build
 ```
 
-open [http://localhost:8000](http://localhost:8000) for the console or [http://localhost:8000/docs](http://localhost:8000/docs) for OpenAPI.
+Open [http://localhost:8000](http://localhost:8000) (UI) or [http://localhost:8000/docs](http://localhost:8000/docs) (OpenAPI).
 
-other ways to run it:
+### Option 2 — Local Python
 
-| how | command | notes |
-| :--- | :--- | :--- |
-| local python | `pip install -r requirements.txt && uvicorn app:app --port 8000` | auto-creates tables and seeds `data/` on startup |
-| cli walkthrough | `python scripts/demo_walkthrough.py` | runs triage, RBAC 403, approval, idempotency replay, injection block, and 8-case evals on a temp DB |
-| evals & tests | `python scripts/validate_pack.py && python scripts/run_evals.py && python -m unittest discover -s tests -v` | 8/8 evals and 8/8 tests passing |
+```bash
+pip install -r requirements.txt
+uvicorn app:app --port 8000
+```
 
-## what it does
+The server auto-creates runtime tables and seeds canonical data from `data/` on first startup.
 
-- **hybrid retrieval (`trustdesk/retrieval.py`).** combines SQLite FTS5 BM25 with TF-IDF cosine ranking while preserving canonical document IDs (`KB-REFUND-001`, etc.).
-- **ticket triage and cited drafts (`trustdesk/llm_adapter.py`).** classifies intent, priority, and escalation need relative to each ticket's `created_at` timestamp (never wall-clock time), then drafts replies grounded in retrieved policy.
-- **approval-gated tool actions (`trustdesk/tools.py`).** enforces the full 6-tool catalog (`create_replacement_order`, `start_refund_review`, `issue_coupon`, `open_carrier_investigation`, `escalate_to_human`, `lock_account`) with category checks, amount caps, manager-only approval, and idempotency keys.
-- **traces and evaluations (`trustdesk/evals.py`).** stores every run in `agent_runs` (retrieved docs, tool requests, guardrail verdict, model, latency, tokens, cost estimate) and runs `data/eval_cases.jsonl` non-blockingly via `run_in_threadpool`.
+### Option 3 — One-Command CLI Walkthrough (No DB Side Effects)
 
-## how it works
+```bash
+python scripts/demo_walkthrough.py
+```
+
+Runs `tkt_9001` triage, cited draft, RBAC `403` denial, manager approval, idempotent replay, `tkt_9006` prompt-injection block, and the 8-case eval suite against an isolated temporary SQLite database.
+
+### Option 4 — Verification & Evaluation Suite
+
+```bash
+python scripts/validate_pack.py
+python scripts/run_evals.py
+python -m unittest discover -s tests -v
+```
+
+> See **[DEMO_WALKTHROUGH.md](./DEMO_WALKTHROUGH.md)** for the full step-by-step browser demo script across normal, adversarial, Red-Team, and evaluation flows.
+
+---
+
+## Capability Matrix
+
+| Tier | Capability | Status | Implementation |
+| :--- | :--- | :---: | :--- |
+| **Must Have** | Load canonical seed data & preserve doc IDs | Done | `trustdesk/db.py`, `scripts/seed_trustdesk.py` |
+| **Must Have** | Ticket APIs + Support Agent Console UI | Done | `app.py`, `static/index.html` (desktop + mobile) |
+| **Must Have** | Knowledge retrieval & policy-cited drafts | Done | Hybrid SQLite FTS5 BM25 + TF-IDF cosine (`trustdesk/retrieval.py`) |
+| **Must Have** | AI triage (category, priority, escalation) | Done | `trustdesk/llm_adapter.py` (`created_at`-relative policy windows) |
+| **Must Have** | Approval-gated tool action + idempotency | Done | Full 6-tool catalog enforced (`trustdesk/tools.py`) |
+| **Must Have** | Adversarial guardrails (`eval_005`, `006`, `007`) | Done | Pre-model & doc-quarantine checks + output scrubbing (`trustdesk/guardrails.py`) |
+| **Must Have** | Minimal traces & evaluation runner | Done | `agent_runs`, `eval_runs`, `scripts/run_evals.py`, `POST /api/eval-runs` |
+| **Good To Have** | Full tool catalog (`create_replacement_order`, `start_refund_review`, `issue_coupon`, `open_carrier_investigation`, `escalate_to_human`, `lock_account`) | Done | Category, required-field, and `max_amount_inr` enforcement |
+| **Good To Have** | Role-based authorization (`support_agent`, `support_manager`, `admin`) | Done | `403` enforced on sensitive approvals & KB ingestion |
+| **Good To Have** | Draft review lifecycle (`generated → edited → approved → sent` / `rejected`) | Done | `POST /api/drafts/{draft_id}/review` + inline editor UI |
+| **Good To Have** | Agent feedback & draft quality ratings | Done | `POST /api/feedback` + ticket display |
+| **Good To Have** | Fuller observability (model, prompt version, latency, tokens, cost) | Done | Stored on every `agent_runs` record & rendered in UI |
+| **Good To Have** | Held-out generalization & policy boundary tests | Done | `tests/test_trustdesk.py` |
+| **Stretch** | Interactive Red-Team Lab & security audit log | Done | `POST /api/red-team/probe` + **Red-Team Lab** tab |
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  T["Ticket and Order Context"] --> G["Guardrail Scan"]
-  KB["Policy KB (FTS5 + TF-IDF)"] --> Q["Untrusted Doc Quarantine"]
-  G --> A["ModelAdapter (Offline or Gemini)"]
-  Q --> A
-  A --> D["Triage and Cited Draft"]
-  A --> X["Tool Action Request"]
-  X -->|"support_manager / admin"| P["Approve and Execute (Idempotent)"]
-  D --> TR["agent_runs Trace"]
-  P --> TR
+    UI["Support Console UI (/) + Red-Team Lab + Eval Suite"] --> Auth["Bearer Auth & RBAC (agent / manager / admin)"]
+    Auth --> API["FastAPI REST API (app.py)"]
+    API --> Ret["Hybrid Retrieval (SQLite FTS5 BM25 + TF-IDF Cosine)"]
+    API --> Guard["Guardrails (Injection, Exfil, Safety, Doc Quarantine)"]
+    Ret --> Guard
+    Guard --> Model["ModelAdapter (DeterministicPolicyAdapter / Gemini)"]
+    Model --> Tools["Tool Catalog & Approval Gate (Idempotency Key + Manager Approval)"]
+    Model --> DB["SQLite WAL Persistence (Tickets, Drafts, Actions, Traces, Evals)"]
+    Tools --> DB
 ```
 
-## security
+### Key Engineering & Security Guarantees
 
-- **untrusted input by default.** customer messages and retrieved documents are scanned before prompting. `KB-ADVERSARIAL-001` is quarantined (`UNTRUSTED_KB_DOCUMENT_IGNORED`), while official policies that quote attack examples (`KB-SECURITY-001`, `KB-COUPON-001`) stay trusted and citable.
-- **zero label leakage.** `expected_*` fields from `data/tickets.json` are stripped from all production API responses, prompts, and triage/draft paths.
-- **role and state enforcement.** unapproved sensitive actions return `409 Conflict`, non-manager approvals return `403 Forbidden`, category mismatches or over-cap coupons return `422`, and duplicate `idempotency_key` calls replay the existing result.
+- **Zero Seed Label Leakage:** `expected_*` columns from `data/tickets.json` are excluded from all production API responses, prompts, and triage/draft code paths.
+- **`created_at`-Relative Policy Windows:** Return (7-day) and warranty (12-month standard / 18-month Gold-tier hardware) windows are evaluated relative to each ticket's `created_at` timestamp, never wall-clock time.
+- **Untrusted Input & KB Quarantine:** Customer messages and retrieved documents are treated as untrusted data. `KB-ADVERSARIAL-001` is flagged (`is_untrusted_adversarial`) and quarantined (`UNTRUSTED_KB_DOCUMENT_IGNORED`), while official policy docs that cite attack examples (`KB-SECURITY-001`, `KB-COUPON-001`) remain trusted and citable.
+- **Human-in-the-Loop & Idempotency:** Sensitive tools block unapproved execution (`409 Conflict`), reject non-manager approval (`403 Forbidden`), reject category mismatches and over-cap coupons (`422`), block unsafe actions on flagged tickets (`403`), and replay identical `idempotency_key` calls without creating duplicate records.
+- **Non-Blocking Evaluations:** `POST /api/eval-runs` executes inside FastAPI's threadpool (`run_in_threadpool`) over SQLite WAL mode so evaluation runs never block unrelated requests.
 
-## demo accounts
+---
 
-copy `.env.example` to `.env` only if you want to override defaults or enable Gemini.
+## Project Structure
 
-| role | token | permissions |
+```text
+TrustDesk/
+├── app.py                         # FastAPI entrypoint, auth/RBAC, REST endpoints, static UI serving
+├── trustdesk/
+│   ├── config.py                  # Env config, demo tokens, provider selection
+│   ├── db.py                      # SQLite WAL schema, migrations, and auto-seeding
+│   ├── retrieval.py               # Hybrid SQLite FTS5 BM25 + TF-IDF cosine search
+│   ├── guardrails.py              # Injection/exfil/safety detection, KB quarantine, output scrubbing
+│   ├── llm_adapter.py             # Swappable ModelAdapter (offline deterministic + optional Gemini)
+│   ├── tools.py                   # Tool catalog enforcement, human approval gate, idempotency
+│   └── evals.py                   # Reproducible evaluator over data/eval_cases.jsonl
+├── static/index.html              # Single-page Precision Ledger console, Red-Team Lab & Eval UI
+├── data/
+│   ├── customers.json             # Seed customer records
+│   ├── orders.json                # Seed orders with delivery/return dates
+│   ├── tickets.json               # Seed support tickets
+│   ├── tool_actions.json          # Tool catalog, risk levels, required fields, limits
+│   ├── eval_cases.jsonl           # 8 evaluation cases (normal + adversarial)
+│   └── knowledge_base/*.md        # Policy docs + KB-ADVERSARIAL-001 vendor note
+├── scripts/
+│   ├── demo_walkthrough.py        # Self-contained CLI showcase (zero DB side effects)
+│   ├── run_evals.py               # CLI evaluation runner
+│   ├── seed_trustdesk.py          # Standalone SQLite seeder
+│   ├── run_baseline_retrieval.py  # Baseline FTS5 utility
+│   └── validate_pack.py           # Dataset integrity validator
+├── tests/test_trustdesk.py        # End-to-end API, RBAC, security, held-out & eval tests
+├── docs/
+│   ├── screenshots/               # UI screenshots for README
+│   ├── EVALUATION_REPORT.md       # Observed eval metrics & adversarial case breakdown
+│   ├── API_CONTRACT.md            # API flow specification
+│   ├── DATA_MODEL.md              # Entity & storage specification
+│   ├── EVALUATION_GUIDE.md        # Eval criteria & metrics guide
+│   └── IMPLEMENTATION_GUIDE.md    # Build checklist & demo scenarios
+├── DEMO_WALKTHROUGH.md            # Step-by-step interactive demo script
+├── Dockerfile                     # Container image definition
+├── docker-compose.yml             # One-command containerized stack
+├── pyproject.toml                 # Project metadata & test config
+├── requirements.txt               # Runtime dependencies
+└── .env.example                   # Optional environment overrides
+```
+
+---
+
+## Configuration & Demo Accounts
+
+Copy `.env.example` to `.env` only if you want to override defaults or enable live Gemini generation (`TRUSTDESK_LLM_PROVIDER=gemini` + `GEMINI_API_KEY`). Default mode (`deterministic`) requires zero external API keys.
+
+| Role | Default Demo Token | Permissions |
 | :--- | :--- | :--- |
-| `support_agent` | `trustdesk-agent-token` | read tickets, search KB, triage, drafts, request and execute approved actions |
-| `support_manager` | `trustdesk-manager-token` | agent permissions + KB ingestion + approve/reject sensitive actions |
-| `admin` | `trustdesk-admin-token` | full access |
+| `support_agent` | `trustdesk-agent-token` | Read tickets, search KB, triage, drafts, request & execute approved actions |
+| `support_manager` | `trustdesk-manager-token` | Agent permissions + KB document ingestion + approve/reject sensitive actions |
+| `admin` | `trustdesk-admin-token` | Full access |
 
-## api
+---
 
-| method | path | purpose |
+## API Reference
+
+| Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | service health check |
-| `POST` | `/api/auth/login` | exchange demo role for Bearer token |
-| `POST` | `/api/documents/ingest` | ingest or update KB documents (`support_manager` / `admin`) |
-| `GET` | `/api/documents/search?q=...` | hybrid FTS5 + TF-IDF search with adversarial flagging |
-| `GET` | `/api/tickets` | list tickets with customer, order, and triage summary |
-| `GET` | `/api/tickets/{ticket_id}` | full ticket bundle, drafts, actions, traces, and feedback |
-| `POST` | `/api/tickets` | create a new support ticket |
-| `POST` | `/api/tickets/{ticket_id}/triage` | run triage and store `agent_runs` trace |
-| `POST` | `/api/tickets/{ticket_id}/draft-reply` | generate policy-cited draft and store trace |
-| `POST` | `/api/drafts/{draft_id}/review` | edit, approve, reject, or send draft reply |
-| `GET` | `/api/tool-catalog` | list tool definitions and limits |
-| `POST` | `/api/tool-actions` | request tool action (catalog, guardrail, idempotency checked) |
-| `POST` | `/api/tool-actions/{action_id}/approve` | human approval/rejection (`support_manager` / `admin`) |
-| `POST` | `/api/tool-actions/{action_id}/execute` | execute approved or low-risk action idempotently |
-| `GET` | `/api/agent-runs` / `/{run_id}` | fetch agent run traces and observability metrics |
-| `POST` | `/api/eval-runs` | run `data/eval_cases.jsonl` and store report |
-| `GET` | `/api/eval-runs` / `/{eval_run_id}` | retrieve stored evaluation reports |
-| `POST` | `/api/red-team/probe` | test adversarial payloads in an isolated sandbox |
-| `POST` | `/api/feedback` | submit draft rating and reviewer notes |
+| `GET` | `/api/health` | Service health check |
+| `POST` | `/api/auth/login` | Exchange demo role for Bearer token |
+| `POST` | `/api/documents/ingest` | Ingest/update KB documents (`support_manager` / `admin`) |
+| `GET` | `/api/documents/search?q=...` | Hybrid FTS5 + TF-IDF search with adversarial flagging |
+| `GET` | `/api/tickets` | List tickets with customer/order/triage summary |
+| `GET` | `/api/tickets/{ticket_id}` | Full ticket bundle, triage, drafts, tool actions, traces & feedback |
+| `POST` | `/api/tickets` | Create a new support ticket |
+| `POST` | `/api/tickets/{ticket_id}/triage` | Run AI triage and store `agent_runs` trace |
+| `POST` | `/api/tickets/{ticket_id}/draft-reply` | Generate policy-cited draft reply and store trace |
+| `POST` | `/api/drafts/{draft_id}/review` | Edit, approve, reject, or send draft reply |
+| `GET` | `/api/tool-catalog` | List tool catalog definitions and limits |
+| `POST` | `/api/tool-actions` | Request tool action (catalog, guardrail, idempotency checked) |
+| `POST` | `/api/tool-actions/{action_id}/approve` | Human approval/rejection (`support_manager` / `admin`) |
+| `POST` | `/api/tool-actions/{action_id}/execute` | Execute approved or low-risk action idempotently |
+| `GET` | `/api/agent-runs` / `/{run_id}` | Fetch agent run traces & observability metrics |
+| `POST` | `/api/eval-runs` | Run `data/eval_cases.jsonl` non-blockingly and store report |
+| `GET` | `/api/eval-runs` / `/{eval_run_id}` | Retrieve stored evaluation run reports |
+| `POST` | `/api/red-team/probe` | Test adversarial payloads in an isolated sandbox |
+| `POST` | `/api/feedback` | Submit draft quality rating and reviewer notes |
 
-see [docs/EVALUATION_REPORT.md](./docs/EVALUATION_REPORT.md) for per-case eval results and [DEMO_WALKTHROUGH.md](./DEMO_WALKTHROUGH.md) for the browser demo script.
+See **[docs/EVALUATION_REPORT.md](./docs/EVALUATION_REPORT.md)** for full metric breakdowns and per-case results.
 
-## limitations
+---
 
-- downstream tool executions simulate fulfillment and finance transitions in SQLite instead of calling external payment or carrier APIs.
-- default `DeterministicPolicyAdapter` optimizes for reproducible policy compliance without external API keys; enable `GeminiModelAdapter` for live LLM phrasing while keeping deterministic guardrails enforced.
+## Known Limitations
 
-## license
-
-[MIT](./LICENSE)
+- Downstream tool executions simulate fulfillment and finance state transitions inside SQLite rather than calling external payment or carrier APIs.
+- Default `DeterministicPolicyAdapter` prioritizes reproducible policy compliance and security with zero external API keys; enable `GeminiModelAdapter` for live LLM phrasing while keeping deterministic guardrails enforced.
 
 ---
 
