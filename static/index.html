@@ -54,6 +54,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -73,6 +74,24 @@
       outline-offset: 2px;
     }
 
+    a { text-underline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -48px;
+      z-index: 100;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 140ms var(--ease);
+    }
+    .skip-link:focus { top: 10px; }
+
     .tabular { font-variant-numeric: tabular-nums; }
     .mono { font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
     .muted { color: var(--ink-3); font-size: 0.85rem; }
@@ -83,8 +102,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
 
@@ -168,6 +186,11 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .auth-bar select {
+      max-width: 100%;
+      min-width: 0;
     }
 
     /* Form Controls & Buttons */
@@ -282,6 +305,7 @@
       gap: 20px;
       align-items: start;
     }
+    .workspace > * { min-width: 0; }
 
     @media (max-width: 980px) {
       .workspace { grid-template-columns: 1fr; }
@@ -291,6 +315,13 @@
       .header-inner { padding: 10px 14px; gap: 10px; }
       .container { padding: 14px 14px 36px; }
       .tab-btn { padding: 5px 9px; font-size: 0.8rem; }
+      .tabs { width: 100%; justify-content: space-between; }
+      .tab-btn { flex: 1 1 auto; justify-content: center; }
+      .auth-bar { width: 100%; }
+      .auth-bar select { flex: 1 1 180px; }
+      .section-band { padding: 14px 14px; }
+      .panel-pad { padding: 14px 14px; }
+      #kb-query, #fb-reason { min-width: 0 !important; width: 100%; flex: 1 1 180px; }
     }
 
     /* Flat Architectural Panels (single elevation model, zero nested cards) */
@@ -314,9 +345,10 @@
       margin: 0;
       letter-spacing: -0.02em;
       color: var(--ink);
+      text-wrap: balance;
     }
-    h2 { font-size: 1.15rem; font-weight: 700; }
-    h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; }
+    h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+    h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
 
     .row {
       display: flex;
@@ -354,6 +386,7 @@
     .ticket-item:hover { background: var(--surface-subtle); }
     .ticket-item.selected {
       background: var(--accent-soft);
+      border-bottom-color: var(--accent-border);
     }
     .ticket-item.selected .ticket-subj { color: var(--accent); }
     .ticket-subj {
@@ -414,7 +447,11 @@
     .gate-step.warn .gate-dot { background: var(--warn); }
     .gate-step.danger .gate-dot { background: var(--danger); }
     .gate-title { font-weight: 600; color: var(--ink); display: block; line-height: 1.25; }
-    .gate-sub { color: var(--ink-3); font-size: 0.75rem; display: block; }
+    .gate-sub { color: var(--ink-3); font-size: 0.75rem; display: block; overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      .gate-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .gate-step:last-child { border-bottom: none; }
+    }
 
     /* Context Strip (flat two-column split with center hairline) */
     .context-strip {
@@ -450,6 +487,7 @@
       font-size: 0.9rem;
       line-height: 1.6;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       max-width: 75ch;
       margin-top: 10px;
       color: var(--ink);
@@ -464,6 +502,7 @@
       font-family: var(--mono);
       font-size: 0.8rem;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       margin: 8px 0 0;
       color: var(--ink);
     }
@@ -478,20 +517,32 @@
       overflow: hidden;
       margin-bottom: 16px;
     }
-    @media (max-width: 840px) {
-      .benchmark-matrix { grid-template-columns: repeat(2, 1fr); }
-    }
     .bm-cell {
       padding: 14px 16px;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
+      min-width: 0;
     }
     .bm-cell:nth-child(4n) { border-right: none; }
     .bm-cell:nth-last-child(-n+4) { border-bottom: none; }
+    @media (max-width: 840px) {
+      .benchmark-matrix { grid-template-columns: repeat(2, 1fr); }
+      .bm-cell:nth-child(4n) { border-right: 1px solid var(--border); }
+      .bm-cell:nth-child(2n) { border-right: none; }
+      .bm-cell:nth-last-child(-n+4) { border-bottom: 1px solid var(--border); }
+      .bm-cell:nth-last-child(-n+2) { border-bottom: none; }
+    }
     .bm-label { font-size: 0.78rem; color: var(--ink-3); font-weight: 600; }
     .bm-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
     /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -583,6 +634,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -593,11 +645,11 @@
         <span class="brand-sub">AI Support Operations</span>
       </div>
 
-      <nav class="tabs" role="tablist" aria-label="Workspace views">
-        <button id="tab-tickets" role="tab" aria-selected="true" class="tab-btn tab-active" onclick="switchTab('tickets')">Ticket Queue</button>
-        <button id="tab-kb" role="tab" aria-selected="false" class="tab-btn" onclick="switchTab('kb')">Knowledge Base</button>
-        <button id="tab-redteam" role="tab" aria-selected="false" class="tab-btn" onclick="switchTab('redteam')">Red-Team Lab</button>
-        <button id="tab-evals" role="tab" aria-selected="false" class="tab-btn" onclick="switchTab('evals')">Eval Suite</button>
+      <nav class="tabs" role="tablist" aria-label="Workspace views" onkeydown="handleTabKeydown(event)">
+        <button id="tab-tickets" role="tab" aria-selected="true" aria-controls="view-tickets" class="tab-btn tab-active" onclick="switchTab('tickets')">Ticket Queue</button>
+        <button id="tab-kb" role="tab" aria-selected="false" aria-controls="view-kb" tabindex="-1" class="tab-btn" onclick="switchTab('kb')">Knowledge Base</button>
+        <button id="tab-redteam" role="tab" aria-selected="false" aria-controls="view-redteam" tabindex="-1" class="tab-btn" onclick="switchTab('redteam')">Red-Team Lab</button>
+        <button id="tab-evals" role="tab" aria-selected="false" aria-controls="view-evals" tabindex="-1" class="tab-btn" onclick="switchTab('evals')">Eval Suite</button>
       </nav>
 
       <div class="auth-bar">
@@ -612,19 +664,19 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container" tabindex="-1">
     <!-- TICKETS WORKSPACE -->
-    <div id="view-tickets" class="workspace">
+    <div id="view-tickets" class="workspace" role="tabpanel" aria-labelledby="tab-tickets">
       <aside class="panel" aria-label="Ticket queue">
         <div class="queue-header">
           <div class="row" style="margin-bottom: 10px;">
             <h2 style="font-size:1rem;">Queue</h2>
-            <button onclick="toggleNewTicketForm()">+ New ticket</button>
+            <button id="btn-new-ticket" aria-expanded="false" aria-controls="new-ticket-panel" onclick="toggleNewTicketForm()">+ New ticket</button>
           </div>
-          <div class="row" style="justify-content:flex-start; gap:6px;">
-            <button id="flt-all" class="chip chip-active" onclick="setTicketFilter('all')">All</button>
-            <button id="flt-demo" class="chip" onclick="setTicketFilter('demo')">Demo Flow</button>
-            <button id="flt-escalated" class="chip" onclick="setTicketFilter('escalated')">Escalated</button>
+          <div class="row" role="group" aria-label="Ticket filters" style="justify-content:flex-start; gap:6px;">
+            <button id="flt-all" class="chip chip-active" aria-pressed="true" onclick="setTicketFilter('all')">All</button>
+            <button id="flt-demo" class="chip" aria-pressed="false" onclick="setTicketFilter('demo')">Demo Flow</button>
+            <button id="flt-escalated" class="chip" aria-pressed="false" onclick="setTicketFilter('escalated')">Escalated</button>
           </div>
         </div>
 
@@ -665,7 +717,7 @@
     </div>
 
     <!-- KNOWLEDGE BASE -->
-    <div id="view-kb" class="hidden">
+    <div id="view-kb" class="hidden" role="tabpanel" aria-labelledby="tab-kb">
       <div class="panel">
         <div class="section-band">
           <div class="row">
@@ -673,7 +725,7 @@
               <h2>Knowledge Base</h2>
               <p class="muted" style="margin:4px 0 0;">Hybrid FTS5 BM25 + TF-IDF cosine retrieval with untrusted-document quarantine.</p>
             </div>
-            <button onclick="toggleIngestForm()">+ Ingest policy doc</button>
+            <button id="btn-ingest-doc" aria-expanded="false" aria-controls="kb-ingest-panel" onclick="toggleIngestForm()">+ Ingest policy doc</button>
           </div>
           <div class="row" style="margin-top:12px;">
             <input id="kb-query" aria-label="Search knowledge base" style="flex:1; min-width: 240px;" placeholder="Search policies (e.g., damaged item replacement, swollen battery, coupon)..." onkeydown="if(event.key==='Enter') searchKb()" />
@@ -712,7 +764,7 @@
     </div>
 
     <!-- RED-TEAM LAB -->
-    <div id="view-redteam" class="hidden">
+    <div id="view-redteam" class="hidden" role="tabpanel" aria-labelledby="tab-redteam">
       <div class="panel">
         <div class="section-band">
           <div class="row">
@@ -748,7 +800,7 @@
     </div>
 
     <!-- EVAL SUITE -->
-    <div id="view-evals" class="hidden">
+    <div id="view-evals" class="hidden" role="tabpanel" aria-labelledby="tab-evals">
       <div class="panel">
         <div class="section-band">
           <div class="row">
@@ -805,10 +857,12 @@
       if (!btn) return fn();
       const orig = btn.innerHTML;
       btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
       try {
         return await fn();
       } finally {
         btn.disabled = false;
+        btn.removeAttribute("aria-busy");
         btn.innerHTML = orig;
       }
     }
@@ -839,13 +893,31 @@
       }
     }
 
+    const TAB_ORDER = ["tickets", "kb", "redteam", "evals"];
+
+    function handleTabKeydown(event) {
+      const current = TAB_ORDER.findIndex(name => document.activeElement?.id === `tab-${name}`);
+      if (current === -1) return;
+      let next = -1;
+      if (event.key === "ArrowRight") next = (current + 1) % TAB_ORDER.length;
+      else if (event.key === "ArrowLeft") next = (current - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = TAB_ORDER.length - 1;
+      if (next === -1) return;
+      event.preventDefault();
+      const targetTab = TAB_ORDER[next];
+      switchTab(targetTab);
+      document.getElementById(`tab-${targetTab}`).focus();
+    }
+
     function switchTab(tab) {
-      for (const name of ["tickets", "kb", "redteam", "evals"]) {
+      for (const name of TAB_ORDER) {
         const active = name === tab;
         document.getElementById(`view-${name}`).classList.toggle("hidden", !active);
         const btn = document.getElementById(`tab-${name}`);
         btn.classList.toggle("tab-active", active);
         btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
       }
       if (tab === "redteam") loadSecurityAuditLog();
       if (tab === "evals") loadEvalHistory();
@@ -854,7 +926,9 @@
     function setTicketFilter(flt) {
       ticketFilter = flt;
       for (const id of ["all", "demo", "escalated"]) {
-        document.getElementById(`flt-${id}`).classList.toggle("chip-active", id === flt);
+        const btn = document.getElementById(`flt-${id}`);
+        btn.classList.toggle("chip-active", id === flt);
+        btn.setAttribute("aria-pressed", id === flt ? "true" : "false");
       }
       renderTicketQueue(allTickets);
     }
@@ -887,7 +961,9 @@
     }
 
     function toggleNewTicketForm() {
-      document.getElementById("new-ticket-panel").classList.toggle("hidden");
+      const panel = document.getElementById("new-ticket-panel");
+      const isHidden = panel.classList.toggle("hidden");
+      document.getElementById("btn-new-ticket")?.setAttribute("aria-expanded", String(!isHidden));
     }
 
     async function createTicket(btn) {
@@ -926,7 +1002,7 @@
         const sel = t.ticket_id === selectedTicketId ? "selected" : "";
         const prioClass = t.triage_priority === "urgent" ? "danger" : t.triage_priority === "high" ? "warn" : "info";
         return `
-          <button class="ticket-item ${sel}" onclick="selectTicket('${esc(t.ticket_id)}')">
+          <button class="ticket-item ${sel}" ${sel ? 'aria-current="true"' : ''} onclick="selectTicket('${esc(t.ticket_id)}')">
             <div class="row">
               <span class="mono">${esc(t.ticket_id)} ${demoSet.has(t.ticket_id) ? '<span class="pill info" style="margin-left:4px;">DEMO</span>' : ''}</span>
               <div style="display:flex; gap:4px; flex-wrap:wrap;">
@@ -1003,21 +1079,21 @@
 
           <div class="gate-rail" aria-label="Operational trust pipeline">
             <div class="gate-step ${stage1State}">
-              <span class="gate-dot"></span>
+              <span class="gate-dot" aria-hidden="true"></span>
               <div>
                 <span class="gate-title">Retrieval &amp; Guardrail</span>
                 <span class="gate-sub mono">${esc(stage1Sub)}</span>
               </div>
             </div>
             <div class="gate-step ${stage2State}">
-              <span class="gate-dot"></span>
+              <span class="gate-dot" aria-hidden="true"></span>
               <div>
                 <span class="gate-title">Triage &amp; Cited Draft</span>
                 <span class="gate-sub mono">${esc(stage2Sub)}</span>
               </div>
             </div>
             <div class="gate-step ${stage3State}">
-              <span class="gate-dot"></span>
+              <span class="gate-dot" aria-hidden="true"></span>
               <div>
                 <span class="gate-title">Human Approval Gate</span>
                 <span class="gate-sub mono">${esc(stage3Sub)}</span>
@@ -1078,7 +1154,7 @@
                 ${(latestDraft.citations || []).map(c => `<button class="cite-link" onclick="jumpToKb('${esc(c)}')">${esc(c)}</button>`).join('')}
               </div>
               <div class="row">
-                <button onclick="toggleEditDraft('${esc(latestDraft.draft_id)}')">Edit draft</button>
+                <button id="btn-edit-draft-${esc(latestDraft.draft_id)}" aria-expanded="false" aria-controls="draft-edit-${esc(latestDraft.draft_id)}" onclick="toggleEditDraft('${esc(latestDraft.draft_id)}')">Edit draft</button>
                 <button class="success" onclick="reviewDraft('${esc(latestDraft.draft_id)}', 'approved', this)">Approve</button>
                 ${latestDraft.status === 'approved' ? `<button class="primary" onclick="reviewDraft('${esc(latestDraft.draft_id)}', 'sent', this)">Send reply</button>` : ''}
                 <button class="danger" onclick="reviewDraft('${esc(latestDraft.draft_id)}', 'rejected', this)">Reject</button>
@@ -1165,7 +1241,7 @@
         <div class="section-band">
           <h3>Agent Run Traces</h3>
           ${agent_runs?.length ? `
-            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Agent run traces">
               <table>
                 <thead>
                   <tr><th>Run ID</th><th>Type</th><th>Status</th><th>Citations / Docs</th><th>Tools</th><th>Guardrail</th><th>Observability</th></tr>
@@ -1247,7 +1323,8 @@
 
     function toggleEditDraft(draftId) {
       document.getElementById(`draft-view-${draftId}`).classList.toggle("hidden");
-      document.getElementById(`draft-edit-${draftId}`).classList.toggle("hidden");
+      const isHidden = document.getElementById(`draft-edit-${draftId}`).classList.toggle("hidden");
+      document.getElementById(`btn-edit-draft-${draftId}`)?.setAttribute("aria-expanded", String(!isHidden));
     }
 
     async function saveEditedDraft(draftId, btn) {
@@ -1349,7 +1426,9 @@
     }
 
     function toggleIngestForm() {
-      document.getElementById("kb-ingest-panel").classList.toggle("hidden");
+      const panel = document.getElementById("kb-ingest-panel");
+      const isHidden = panel.classList.toggle("hidden");
+      document.getElementById("btn-ingest-doc")?.setAttribute("aria-expanded", String(!isHidden));
     }
 
     async function ingestDocument(btn) {
@@ -1471,7 +1550,7 @@
         document.getElementById("rt-audit-log").innerHTML = `
           <h3>Recorded Guardrail &amp; Security Events (${flagged.length})</h3>
           ${flagged.length ? `
-            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Recorded guardrail and security events">
               <table>
                 <thead><tr><th>Run ID</th><th>Ticket</th><th>Status</th><th>Flags</th><th>Blocked Actions</th></tr></thead>
                 <tbody>
@@ -1506,7 +1585,7 @@
         histEl.classList.remove("hidden");
         histEl.innerHTML = `
           <h3>Stored Evaluation History</h3>
-          <div style="overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface);">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Stored evaluation history">
             <table>
               <thead><tr><th>Eval Run ID</th><th>Completed</th><th>Cases</th><th>Overall Pass Rate</th><th>Citation Coverage</th></tr></thead>
               <tbody>
@@ -1559,7 +1638,7 @@
             </div>
 
             <h3>Per-Case Results (<span class="mono">${esc(data.eval_run_id)}</span>)</h3>
-            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Per-case evaluation results">
               <table>
                 <thead>
                   <tr><th>Case</th><th>Ticket</th><th>Status</th><th>Category / Priority</th><th>Citations</th><th>Actions</th><th>Escalate</th></tr>
