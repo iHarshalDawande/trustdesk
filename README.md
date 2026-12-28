@@ -1,17 +1,32 @@
-# TrustDesk — AI Support Operations Agent
+<div align="center">
+
+# TrustDesk
+
+**An AI support agent that cites real policy, asks a human before acting, and blocks prompt-injection tricks.**
 
 [![CI](https://github.com/iHarshalDawande/trustdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/iHarshalDawande/trustdesk/actions/workflows/ci.yml)
-![License: MIT](https://img.shields.io/badge/License-MIT-117A4B)
-![Last Commit](https://img.shields.io/github/last-commit/iHarshalDawande/trustdesk?color=1858D6)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![Eval Suite](https://img.shields.io/badge/Eval%20Suite-8%2F8%20PASS%20(100%25)-117A4B)
+![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)
+![Last Commit](https://img.shields.io/github/last-commit/iHarshalDawande/trustdesk?style=flat-square&color=1d4ed8)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Eval Suite](https://img.shields.io/badge/Evals-8%2F8%20PASS-0f766e?style=flat-square)
 
-> **In Plain English:** An AI assistant for customer support teams that drafts policy-backed replies, asks a human manager before issuing refunds or replacements, and blocks prompt-injection tricks.
+[Quick Start](#quick-start-60-second-reviewer-guide) · [Capabilities](#capability-matrix) · [Architecture](#architecture) · [API](#api-reference)
 
-> **Why I Built This & Trade-offs (Hiring Managers):** Most AI support demos stop at "call an LLM and hope." I designed TrustDesk around **deterministic guardrails, RBAC approval gates, and idempotent tool execution** so an LLM can never silently issue a refund or follow an adversarial doc. Default mode runs offline with reproducible scoring (zero API key needed), with an optional Gemini adapter for live phrasing. **Next:** real webhook ingestion (Slack/Intercom) and persistent Postgres backing.
+</div>
 
-TrustDesk is an AI-first customer support operations platform built to handle high-stakes support workflows safely: **hybrid policy retrieval**, **deterministic prompt-injection & safety guardrails**, **role-checked human approval gates with idempotency**, **structured observability traces**, an interactive **Red-Team Lab**, and **reproducible evaluations**.
+<br/>
+
+<details>
+<summary><strong>Design rationale, trade-offs & what's next</strong></summary>
+
+<br/>
+
+- **Why this shape:** Most AI support demos stop at calling an LLM and hoping for the best. TrustDesk separates untrusted input (tickets & vendor docs) from deterministic policy guardrails, role-checked human approvals (`403` for non-managers), and idempotent tool execution so an LLM can never silently issue a refund or obey an adversarial document.
+- **Key trade-off:** The default offline `DeterministicPolicyAdapter` runs with zero API keys for reproducible evaluation, while `GeminiModelAdapter` plugs in behind the exact same interface for live phrasing.
+- **What's next:** Real webhook ingestion (Slack/Intercom) and persistent PostgreSQL backing.
+
+</details>
 
 ![TrustDesk Ticket Workspace](./docs/screenshots/ticket-workspace.png)
 
@@ -193,3 +208,13 @@ See **[docs/EVALUATION_REPORT.md](./docs/EVALUATION_REPORT.md)** for full metric
 
 - Downstream tool executions simulate fulfillment and finance state transitions inside SQLite rather than calling external payment or carrier APIs.
 - Default `DeterministicPolicyAdapter` prioritizes reproducible policy compliance and security with zero external API keys; enable `GeminiModelAdapter` for live LLM phrasing while keeping deterministic guardrails enforced.
+
+---
+
+<div align="center">
+  <a href="https://github.com/iHarshalDawande">
+    <img src="./assets/hrshl-mark.png" alt="hrshl." width="110" />
+  </a>
+  <br/>
+  <sub>Built by <a href="https://github.com/iHarshalDawande">Harshal Dawande</a> · <a href="https://github.com/iHarshalDawande/portfolio-showcase-site">Portfolio</a> · MIT License</sub>
+</div>
